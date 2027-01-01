@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "decision-governance": {
+      "type": "http",
+      "url": "https://decisiongovernance.ivanjureta.com/mcp"
+    }
+  }
+}

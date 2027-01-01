@@ -1,0 +1,719 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/computational-decision-governance/decision-governance-advisor/skills/governance-advisor/schemas/advice-record.schema.json",
+  "title": "Advice record of the decision governance advisor, formats advisor-advice-record/0.1 and 0.2",
+  "description": "The record of one engagement: versions used, confirmations, objectives, process description, rules, readings, findings, departures, open questions, options, the client's choice, tests and checks. Written by the advisor skill and kept by the client. A later session reads it to continue.",
+  "type": "object",
+  "required": ["format", "skill_version", "status", "engagement", "versions", "steps", "objectives", "limits"],
+  "additionalProperties": false,
+  "$defs": {
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "instant": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z$"},
+    "citation": {
+      "type": "object",
+      "required": ["id", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "DGC-nnnn, PROP-nnnn, DGP-nnn, DGP-Rnnn, a VDG section such as 'VDG Draft 4 §6A', or 'VDG proposal nnnn'"
+        },
+        "question": {"type": "string", "description": "A test question of a pattern, such as Q2"},
+        "version": {"type": "string", "description": "Such as 'concepts 1.2.0', 'catalogue 0.7' or a VDG revision"}
+      }
+    },
+    "confirmation": {
+      "type": "object",
+      "required": ["by", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "by": {"type": "string", "description": "Role of the person who confirmed, and through whom"},
+        "date": {"$ref": "#/$defs/date"},
+        "note": {"type": "string"}
+      }
+    },
+    "position": {
+      "type": "object",
+      "required": ["author", "date", "text"],
+      "additionalProperties": false,
+      "properties": {"author": {"type": "string"}, "date": {"$ref": "#/$defs/date"}, "text": {"type": "string"}}
+    },
+    "ids": {"type": "array", "items": {"type": "string"}}
+  },
+  "properties": {
+    "format": {
+      "enum": ["advisor-advice-record/0.1", "advisor-advice-record/0.2"],
+      "description": "0.2 from skill 0.3.0: readback, second rules file, implementation, evaluation plan and evaluation"
+    },
+    "skill_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "hypothetical": {"type": "boolean", "description": "True when the engagement is a hypothetical exercise and not a client's"},
+    "status": {"const": "recommendation", "description": "The advice is a recommendation (DGC-0231). The client decision owner decides."},
+    "engagement": {
+      "type": "object",
+      "required": ["class_of_decisions", "request", "client_decision_owner", "answerable_person", "advisor", "started"],
+      "additionalProperties": false,
+      "properties": {
+        "client": {"type": "string", "description": "A neutral identifier, or the client's name if the client wants it in its own file"},
+        "class_of_decisions": {"type": "string"},
+        "request": {"enum": ["implementation", "change"]},
+        "client_decision_owner": {"type": "string"},
+        "answerable_person": {"type": "string", "description": "The person who answers for the advice; for an AI agent, its principal (DGC-0226)"},
+        "advisor": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {"kind": {"enum": ["person", "ai-agent"]}, "description": {"type": "string"}, "principal": {"type": "string"}}
+        },
+        "reviewer": {"type": ["string", "null"], "description": "Null when no independent review took place"},
+        "permission": {
+          "type": "string",
+          "description": "The terms under which the client uses the advisor: since skill 0.3.2, the site's terms for the governance advisor skill and the date they were told to the client; earlier records name a written permission as a pilot organization; or 'hypothetical exercise'"
+        },
+        "material": {"type": "string", "description": "What the advisor may use, where it is kept and who may see it"},
+        "started": {"$ref": "#/$defs/date"},
+        "due": {"$ref": "#/$defs/date"}
+      }
+    },
+    "versions": {
+      "type": "object",
+      "required": ["pins", "used"],
+      "additionalProperties": false,
+      "properties": {
+        "pins": {
+          "type": "object",
+          "description": "The values of pins.json packaged with the skill: site ref and the ref and version of each component"
+        },
+        "used": {
+          "type": "object",
+          "description": "What the session actually read: concepts release, pattern catalogue, specification revision, checker version",
+          "additionalProperties": {"type": "string"}
+        },
+        "differences": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Each difference between the pins and what was read, as told to the client"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step", "state"],
+        "additionalProperties": false,
+        "properties": {
+          "step": {"type": "integer", "minimum": 1, "maximum": 9},
+          "state": {"enum": ["not-started", "in-progress", "confirmed", "skipped"]},
+          "confirmed": {"$ref": "#/$defs/confirmation"},
+          "reason": {"type": "string", "description": "For a skipped step"}
+        }
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "criterion", "stated_by", "date"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^O[0-9]+$"},
+          "criterion": {"type": "string"},
+          "stated_by": {"type": "string"},
+          "date": {"$ref": "#/$defs/date"},
+          "indication": {"type": "string"},
+          "ranking": {"type": "string"},
+          "disagreements": {"type": "array", "items": {"$ref": "#/$defs/position"}},
+          "changes": {"type": "array", "items": {"$ref": "#/$defs/position"}},
+          "confirmed": {"$ref": "#/$defs/confirmation"}
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "constraint"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^K[0-9]+$"},
+          "constraint": {"type": "string"},
+          "source": {"type": "string"},
+          "firm": {"type": "boolean"}
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "Sources by reference only. Their content stays where the client keeps it.",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"enum": ["document", "interview", "record", "log"]},
+          "description": {"type": "string"},
+          "date": {"$ref": "#/$defs/date"},
+          "held_by": {"type": "string"}
+        }
+      }
+    },
+    "process": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "stage", "marking", "statement"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "stage": {"enum": ["reaction", "explanation", "search", "decision", "action"]},
+          "marking": {"enum": ["reported", "interpretation"]},
+          "statement": {"type": "string"},
+          "sources": {"$ref": "#/$defs/ids"},
+          "stated_by": {"type": "string"},
+          "known_when": {
+            "enum": ["at-the-time", "later"],
+            "description": "Whether the fact was known when decisions were taken or became known later"
+          },
+          "cites": {"type": "array", "items": {"$ref": "#/$defs/citation"}},
+          "confirmed": {"$ref": "#/$defs/confirmation"}
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "vdg"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^R[0-9]+$"},
+          "text": {"type": "string", "description": "The rule in plain language, as the client confirmed it"},
+          "source": {"type": "string"},
+          "basis": {"type": "array", "items": {"$ref": "#/$defs/citation"}},
+          "in_force": {"enum": ["current", "proposed"], "description": "A rule of the current procedure, or one of the adopted change"},
+          "vdg": {
+            "type": "object",
+            "required": ["status"],
+            "additionalProperties": false,
+            "properties": {
+              "status": {"enum": ["rules-file", "setup-act", "rules-file-and-setup", "not-expressible", "not-written"]},
+              "names": {"$ref": "#/$defs/ids", "description": "Policy and norm names that state the rule"},
+              "reason": {"type": "string", "description": "Why the rule is not expressible or not written"}
+            }
+          },
+          "confirmed": {"$ref": "#/$defs/confirmation"}
+        }
+      }
+    },
+    "readings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "question", "chosen", "not_chosen"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^C[0-9]+$"},
+          "question": {"type": "string"},
+          "chosen": {"type": "string"},
+          "not_chosen": {"type": "array", "items": {"type": "string"}},
+          "rules": {"$ref": "#/$defs/ids"},
+          "confirmed": {"$ref": "#/$defs/confirmation"}
+        }
+      }
+    },
+    "readback": {
+      "type": "array",
+      "description": "Step 3 and 7: the rules file written back in plain language from the code",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^B[0-9]+$"},
+          "states": {"$ref": "#/$defs/ids", "description": "Policy, norm or setup act names read back"},
+          "rules_file": {"type": "string"},
+          "text": {
+            "type": "string",
+            "description": "What the file makes a departure, or who it lets act, in the client's terms, written from the code"
+          },
+          "rule": {"type": ["string", "null"], "description": "The plain-language rule it is meant to state, or null if none"},
+          "comparison": {"enum": ["same", "narrower", "wider", "different", "no-rule"]},
+          "difference": {"type": "string"},
+          "resolution": {"type": "string"},
+          "confirmed": {"$ref": "#/$defs/confirmation"}
+        },
+        "required": ["id", "states", "text", "comparison"]
+      }
+    },
+    "second_rules_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "written": {"type": "boolean"},
+        "written_by": {"type": "string", "description": "Who wrote it: a separate agent, a person, by role"},
+        "means": {"enum": ["separate-agent", "conversation-outside-project", "other-modeller"]},
+        "model": {"type": "string", "description": "The model that wrote it, where known"},
+        "given": {"type": "array", "items": {"type": "string"}, "description": "What the second modeller was given"},
+        "not_given": {"type": "array", "items": {"type": "string"}, "description": "What it was not given"},
+        "file": {"type": "string"},
+        "brief": {"type": "string"},
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "pattern": "^S[0-9]+$"},
+              "text": {"type": "string"},
+              "source": {"type": "string"},
+              "corresponds_to": {"$ref": "#/$defs/ids"}
+            },
+            "required": ["id", "text"]
+          }
+        },
+        "readings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "pattern": "^K[0-9]+$"},
+              "question": {"type": "string"},
+              "chosen": {"type": "string"},
+              "not_chosen": {"type": "array", "items": {"type": "string"}},
+              "corresponds_to": {
+                "type": ["string", "null"],
+                "description": "The reading C of the first modeller on the same question, or null if the first did not raise it"
+              }
+            },
+            "required": ["id", "question", "chosen"]
+          }
+        },
+        "comparison": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "of": {"type": "string"},
+              "first": {"enum": ["no-departures", "departures", "undetermined", "invalid"]},
+              "second": {"enum": ["no-departures", "departures", "undetermined", "invalid"]},
+              "first_failed": {"$ref": "#/$defs/ids"},
+              "second_failed": {"$ref": "#/$defs/ids"},
+              "same": {"type": "boolean"}
+            },
+            "required": ["of", "first", "second", "same"]
+          }
+        },
+        "differences": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {"type": "string"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {"type": "string", "pattern": "^X[0-9]+$"},
+                  "kind": {"enum": ["encoding", "reading", "coverage", "vocabulary"]},
+                  "description": {"type": "string"},
+                  "histories": {"type": "array", "items": {"type": "string"}},
+                  "resolution": {"type": "string"},
+                  "resolved_by": {"type": "string"},
+                  "corrected": {"type": "string", "description": "The file corrected, if any"}
+                },
+                "required": ["id", "kind", "description"]
+              }
+            ]
+          }
+        },
+        "note": {"type": "string"}
+      },
+      "required": ["written"]
+    },
+    "patterns_considered": {
+      "type": "array",
+      "description": "Step 4: each pattern considered, whether it was selected and why (since skill 0.3.3, after the RM-ADV-11 review)",
+      "items": {
+        "type": "object",
+        "required": ["pattern", "selected", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "pattern": {"$ref": "#/$defs/citation"},
+          "selected": {"type": "boolean"},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "pattern", "finding", "answers"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^F[0-9]+$"},
+          "pattern": {"$ref": "#/$defs/citation"},
+          "finding": {"enum": ["present", "present-in-part", "absent", "not-determinable"]},
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["question", "restated", "answer"],
+              "additionalProperties": false,
+              "properties": {
+                "question": {"type": "string", "description": "Identifier of the test question, such as Q2"},
+                "restated": {"type": "string", "description": "The question restated for the client's process; an interpretation"},
+                "answer": {"type": "string"},
+                "determinable": {"type": "boolean"},
+                "sources": {"$ref": "#/$defs/ids"}
+              }
+            }
+          },
+          "reviewer_finding": {"enum": ["present", "present-in-part", "absent", "not-determinable", null]},
+          "settled": {"type": "string", "description": "How a difference with the reviewer was settled"},
+          "matters": {"type": ["boolean", "null"], "description": "Whether the client considers the finding to matter for its objectives"},
+          "objectives": {"$ref": "#/$defs/ids"}
+        }
+      }
+    },
+    "departures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "rule", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^D[0-9]+$"},
+          "rule": {"type": "string", "description": "The plain-language rule, R-number"},
+          "records": {"$ref": "#/$defs/ids"},
+          "reason": {"type": "string", "description": "The checker's reason"},
+          "rests_on": {"$ref": "#/$defs/ids", "description": "Missing or ambiguous records the departure rests on"},
+          "kind": {"enum": ["departure", "refused-recorded-act", "undetermined"]},
+          "client_reading": {"enum": ["fault-in-practice", "fault-in-rule", "accepted-practice", "open", null]}
+        }
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "about", "question", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^Q[0-9]+$"},
+          "about": {"type": "string"},
+          "question": {"type": "string"},
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["action", "date"],
+              "additionalProperties": false,
+              "properties": {
+                "action": {"enum": ["ask", "look-for-record", "report-not-determinable"]},
+                "date": {"$ref": "#/$defs/date"},
+                "result": {"type": "string"}
+              }
+            }
+          },
+          "status": {"enum": ["open", "answered", "not-determinable"]},
+          "would_determine": {"type": "string"}
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "mechanism", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Z]$"},
+          "title": {"type": "string"},
+          "addresses": {"$ref": "#/$defs/ids"},
+          "parts": {"type": "array", "items": {"$ref": "#/$defs/citation"}},
+          "agent": {"type": "string"},
+          "mechanism": {"type": "string"},
+          "target": {"type": "string"},
+          "objectives_served": {"$ref": "#/$defs/ids"},
+          "objectives_traded_off": {"$ref": "#/$defs/ids"},
+          "conditions": {"type": "string"},
+          "cost": {"type": "string", "description": "The advisor's estimate"},
+          "evaluation": {"type": "string"},
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["kind"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {"enum": ["effect-record", "published-research", "dgc-proposition", "dgsf-estimate", "advisor-judgement"]},
+                "references": {"type": "array", "items": {"type": "string"}},
+                "note": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "recommendation": {
+      "type": ["object", "null"],
+      "required": ["options", "reasons"],
+      "additionalProperties": false,
+      "properties": {"options": {"$ref": "#/$defs/ids"}, "reasons": {"type": "string"}, "label": {"const": "advisor-judgement"}}
+    },
+    "choice": {
+      "type": ["object", "null"],
+      "required": ["options", "by", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "options": {"$ref": "#/$defs/ids", "description": "Empty when the client adopts no option"},
+        "by": {"type": "string"},
+        "date": {"$ref": "#/$defs/date"},
+        "note": {"type": "string"}
+      }
+    },
+    "property": {"type": "string", "description": "The property the adopted change is meant to secure, in one sentence"},
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "case", "kind", "expected", "predicted_on"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[TS][0-9]+$"},
+          "case": {"type": "string"},
+          "kind": {"enum": ["admit", "refuse", "ablation", "replay", "second-modeller"]},
+          "rules": {"$ref": "#/$defs/ids"},
+          "expected": {"enum": ["no-departures", "departures", "undetermined"]},
+          "expected_rules": {"$ref": "#/$defs/ids", "description": "The rules the client expects to fail"},
+          "predicted_by": {"type": "string"},
+          "predicted_on": {"$ref": "#/$defs/date"},
+          "verdict": {"enum": ["no-departures", "departures", "undetermined", null]},
+          "failed": {"$ref": "#/$defs/ids", "description": "Names of the failed policies and violated norms"},
+          "agrees": {"type": ["boolean", "null"]},
+          "history": {"type": "string", "description": "File name of the history in the client's store"},
+          "rules_file": {"type": "string", "description": "The rules file it was run under, such as rules.vdg or rules-current.vdg"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "of", "checker", "verdict"],
+        "additionalProperties": false,
+        "properties": {
+          "at": {"$ref": "#/$defs/instant"},
+          "of": {"type": "string", "description": "The test or history checked"},
+          "tool": {"enum": ["check", "check_intake"], "description": "The tool that gave the verdict; check when absent"},
+          "readings": {"type": "integer", "minimum": 1, "description": "For check_intake: the number of combinations of readings checked"},
+          "checker": {"type": "string", "description": "Checker name and version from the answer; for check_intake also the intake version"},
+          "rules_file": {"type": "string", "description": "The rules file it was run under, such as rules.vdg or rules-current.vdg"},
+          "rules_digest": {"type": "string"},
+          "history_digest": {"type": "string"},
+          "verdict": {"enum": ["no-departures", "departures", "undetermined", "invalid"]}
+        }
+      }
+    },
+    "records_and_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kept_from_first_day": {"type": "array", "items": {"type": "string"}},
+        "kept_by": {"type": "string"},
+        "review_after": {"type": "string"},
+        "baseline": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "adoption": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"by": {"type": "string"}, "under": {"type": "string"}, "act": {"type": "string"}}
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {"document": {"type": "string"}, "change": {"type": "string"}, "by": {"type": "string"}},
+            "required": ["change"]
+          }
+        },
+        "in_force": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"date": {"type": ["string", "null"]}, "set_by": {"type": "string"}}
+        },
+        "transition": {"type": "string"},
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "record": {"type": "string"},
+              "for": {"$ref": "#/$defs/ids"},
+              "kept_by": {"type": "string"},
+              "where": {"type": "string"},
+              "made_by": {"type": "string"},
+              "fields": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["record"]
+          }
+        },
+        "exceptions": {"type": "string"},
+        "informed": {"type": "array", "items": {"type": "string"}},
+        "first_check": {"type": "string"},
+        "confirmed": {"$ref": "#/$defs/confirmation"},
+        "note": {"type": "string"}
+      }
+    },
+    "evaluation_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": {"type": "array", "items": {"type": "string"}},
+        "baseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "period": {"type": "string"},
+            "sources": {"type": "array", "items": {"type": "string"}},
+            "coverage": {"type": "string"},
+            "decisions": {"type": "integer", "minimum": 0},
+            "rules_file": {"type": "string"}
+          }
+        },
+        "decision_quality": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "pattern": "^[MN][0-9]+$"},
+              "objective": {"type": "string", "description": "The objective O it bears on"},
+              "measure": {"type": "string"},
+              "record": {"type": "string"},
+              "judged_on": {"type": "string"},
+              "not_determinable_when": {"type": "string"},
+              "observable_from": {"type": "string"}
+            },
+            "required": ["id", "measure"]
+          }
+        },
+        "outcome_quality": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "pattern": "^[MN][0-9]+$"},
+              "objective": {"type": "string", "description": "The objective O it bears on"},
+              "measure": {"type": "string"},
+              "record": {"type": "string"},
+              "judged_on": {"type": "string"},
+              "not_determinable_when": {"type": "string"},
+              "observable_from": {"type": "string"}
+            },
+            "required": ["id", "measure"]
+          }
+        },
+        "intended_outcomes": {"type": "array", "items": {"type": "string"}, "description": "Intended outcomes each decision records when it is taken"},
+        "review_date": {"type": "string"},
+        "evaluated_by": {"type": "string"},
+        "reviewed_by": {"type": "string"},
+        "decision_rule": {"type": "string"},
+        "evidence_limits": {"type": "string"},
+        "other_changes_expected": {"type": "array", "items": {"type": "string"}},
+        "confirmed": {"$ref": "#/$defs/confirmation"},
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {"date": {"$ref": "#/$defs/date"}, "change": {"type": "string"}, "reason": {"type": "string"}},
+            "required": ["date", "change", "reason"]
+          }
+        }
+      },
+      "required": ["decision_quality", "outcome_quality", "decision_rule"]
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "period": {"type": "string"},
+        "sources": {"type": "array", "items": {"type": "string"}},
+        "conformity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rules_file": {"type": "string"},
+            "verdict": {"enum": ["no-departures", "departures", "undetermined"]},
+            "departures": {"type": "array", "items": {"type": "string"}},
+            "resting": {"type": "array", "items": {"type": "string"}},
+            "refused_recorded_acts": {"type": "array", "items": {"type": "string"}},
+            "note": {"type": "string"}
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string"},
+              "decision_quality": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {"measure": {"type": "string"}, "result": {"enum": ["met", "not-met", "not-determinable"]}, "record": {"type": "string"}},
+                  "required": ["measure", "result"]
+                }
+              },
+              "decision_quality_overall": {"enum": ["meets", "does-not-meet", "not-determinable"]},
+              "intended_outcome": {"type": "string"},
+              "observed_outcome": {"type": "string"},
+              "outcome": {"enum": ["desirable", "not-desirable", "not-yet-observable"]},
+              "note": {"type": "string"}
+            },
+            "required": ["id", "decision_quality_overall", "outcome"]
+          }
+        },
+        "baseline_comparison": {"type": "string"},
+        "decision_rule_gives": {"enum": ["keep", "amend", "withdraw", "not-determinable"]},
+        "decision": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"choice": {"enum": ["keep", "amend", "withdraw"]}, "by": {"type": "string"}, "date": {"$ref": "#/$defs/date"}}
+        },
+        "report": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    },
+    "limits": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "procedure": {"type": "string"},
+        "rules": {"type": "string"},
+        "rules_digest": {"type": "string"},
+        "rules_current": {"type": "string", "description": "The rules in force, kept when step 7 amends the rules file"},
+        "rules_second": {"type": "string"},
+        "brief": {"type": "string"},
+        "evaluation": {"type": "string"}
+      }
+    }
+  }
+}

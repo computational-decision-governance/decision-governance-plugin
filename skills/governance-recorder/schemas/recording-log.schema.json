@@ -1,0 +1,675 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/computational-decision-governance/decision-governance-advisor/skills/governance-recorder/schemas/recording-log.schema.json",
+  "title": "Recording log of the governance recorder, formats recorder-log/0.1 and 0.2",
+  "description": "The log kept beside the intake sheets of a procedure in force: the recording plan, each entry and correction of a row, each check with its answer, and each report to the owner of the procedure. Written by the governance-recorder skill and kept by the client. A later session reads it to continue. Format 0.2 adds the approved exceptions and the items of each departures report (RM-ADV-06); a log in format 0.1 stays valid.",
+  "type": "object",
+  "required": [
+    "format",
+    "skill_version",
+    "plan",
+    "entries",
+    "checks",
+    "reports"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "instant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "row": {
+      "type": "object",
+      "description": "A row of the acts sheet, by column name",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "properties": {
+    "format": {
+      "enum": [
+        "recorder-log/0.1",
+        "recorder-log/0.2"
+      ]
+    },
+    "skill_version": {
+      "type": "string"
+    },
+    "hypothetical": {
+      "type": "boolean",
+      "description": "True for a test engagement or an example"
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "procedure",
+        "rules",
+        "in_force",
+        "owner",
+        "keeper",
+        "records",
+        "checks",
+        "confirmed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "procedure": {
+          "type": "string",
+          "description": "File name of the procedure"
+        },
+        "procedure_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rules": {
+          "type": "string",
+          "description": "File name of the rules file the checks use"
+        },
+        "rules_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "advice_record": {
+          "type": "string"
+        },
+        "in_force": {
+          "$ref": "#/$defs/date"
+        },
+        "transition": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner of the procedure, by role: receives the reports and decides what a departure is"
+        },
+        "keeper": {
+          "type": "string",
+          "description": "Who keeps the sheets and the log, by role, and where"
+        },
+        "answerable": {
+          "type": "string",
+          "description": "The person who uses the skill and answers for the records and checks, by role; the principal of the AI agent"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "record",
+              "for",
+              "route",
+              "made_by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "record": {
+                "type": "string"
+              },
+              "for": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Rules or measures the record shows"
+              },
+              "route": {
+                "enum": [
+                  "log",
+                  "document",
+                  "report-by-actor",
+                  "report-by-other"
+                ],
+                "description": "Routes A to D of reference/recording.md"
+              },
+              "source": {
+                "type": "string"
+              },
+              "made_by": {
+                "type": "string"
+              },
+              "log": {
+                "type": "string",
+                "description": "File name of the log and its mapping, for route log"
+              }
+            }
+          }
+        },
+        "ai_agents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "actor",
+              "answerable"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "type": "string"
+              },
+              "answerable": {
+                "type": "string"
+              },
+              "system": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "acts": {
+                "type": "string",
+                "description": "What the AI agent does in the procedure"
+              }
+            }
+          }
+        },
+        "exceptions": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "on_entry": {
+              "type": "boolean"
+            },
+            "first": {
+              "type": "string"
+            },
+            "periodic": {
+              "type": "string"
+            },
+            "review": {
+              "type": "string"
+            },
+            "before_act": {
+              "type": "string",
+              "description": "Who may ask for a check before an act"
+            }
+          }
+        },
+        "confirmed": {
+          "type": "object",
+          "required": [
+            "by",
+            "on"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "on": {
+              "$ref": "#/$defs/date"
+            }
+          }
+        }
+      }
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "site": {
+          "type": "string"
+        },
+        "vdg": {
+          "type": "string"
+        },
+        "checker": {
+          "type": "string"
+        },
+        "intake": {
+          "type": "string"
+        },
+        "intake_page_revision": {
+          "type": "string"
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "kind",
+          "records"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/instant"
+          },
+          "kind": {
+            "enum": [
+              "entry",
+              "correction",
+              "removal",
+              "log"
+            ]
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "route": {
+            "enum": [
+              "log",
+              "document",
+              "report-by-actor",
+              "report-by-other"
+            ]
+          },
+          "reported_by": {
+            "type": "string"
+          },
+          "before": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/row"
+            }
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/row"
+            }
+          },
+          "reason": {
+            "type": "string"
+          },
+          "asked_by": {
+            "type": "string"
+          },
+          "before_plan": {
+            "type": "boolean",
+            "description": "Entered before the plan was confirmed, to keep an act that would otherwise be lost"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "at",
+          "tool",
+          "rules",
+          "verdict"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "before-act",
+              "on-entry",
+              "first",
+              "periodic",
+              "review"
+            ]
+          },
+          "at": {
+            "$ref": "#/$defs/instant"
+          },
+          "asked_by": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string",
+            "description": "For a check before an act: the question in the person's words, or a summary"
+          },
+          "tool": {
+            "enum": [
+              "check",
+              "check_intake"
+            ]
+          },
+          "rules": {
+            "type": "string"
+          },
+          "rules_digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "sent": {
+            "type": "string",
+            "description": "What was sent: the sheets and log as they stood, or the history file with the proposed acts"
+          },
+          "judged_at": {
+            "type": "string"
+          },
+          "checker": {
+            "type": "string"
+          },
+          "intake": {
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "no-departures",
+              "departures",
+              "undetermined"
+            ]
+          },
+          "proposed_act": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "type": "string"
+              },
+              "op": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "accepted",
+                  "refused"
+                ]
+              },
+              "codes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "failed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Policies that fail at the act"
+              }
+            }
+          },
+          "departures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "refused_recorded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unconverted": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "answer": {
+            "type": "string",
+            "description": "What was told to the person who asked, in plain language"
+          },
+          "reported": {
+            "type": "string",
+            "description": "Id of the report that carried the result, if any"
+          }
+        }
+      }
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "to",
+          "checks",
+          "summary"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "$ref": "#/$defs/instant"
+          },
+          "to": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "summary": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "about",
+                "by",
+                "on",
+                "answer"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "about": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string"
+                },
+                "on": {
+                  "$ref": "#/$defs/date"
+                },
+                "answer": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "rule",
+                "status"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "departure",
+                    "failed-during",
+                    "resting-departure",
+                    "refused-recorded-act",
+                    "unconverted",
+                    "undetermined"
+                  ]
+                },
+                "rule": {
+                  "type": "string"
+                },
+                "policy": {
+                  "type": "string"
+                },
+                "decision": {
+                  "type": "string"
+                },
+                "decision_named_by": {
+                  "enum": [
+                    "checker",
+                    "recorder"
+                  ]
+                },
+                "records": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "rests_on": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "readings": {
+                  "type": "string"
+                },
+                "settled_by": {
+                  "type": "string",
+                  "description": "What would settle an item that rests on rows"
+                },
+                "from_record": {
+                  "type": "string"
+                },
+                "until_record": {
+                  "type": "string"
+                },
+                "exception": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "new",
+                    "open",
+                    "covered-by-exception",
+                    "fault-in-practice",
+                    "fault-in-rule",
+                    "record-error",
+                    "settled"
+                  ]
+                },
+                "first_reported": {
+                  "type": "string",
+                  "description": "Id of the report that first carried the item"
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "by",
+                    "on",
+                    "answer"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "by": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "$ref": "#/$defs/date"
+                    },
+                    "answer": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "file": {
+            "type": "string",
+            "description": "File name of the report, such as reports/P2.md"
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "rule",
+          "decision",
+          "approved_by",
+          "approved_at",
+          "record"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string",
+            "description": "Rule of procedure.md, such as R6"
+          },
+          "policies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Policies of rules.vdg that state the rule"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "approved_by": {
+            "type": "string",
+            "description": "Role that approved it, the actor of its row"
+          },
+          "approved_at": {
+            "$ref": "#/$defs/instant"
+          },
+          "record": {
+            "type": "string",
+            "description": "Record of the row that holds the approval"
+          },
+          "source": {
+            "type": "string"
+          },
+          "timing": {
+            "enum": [
+              "before-act",
+              "after-act"
+            ],
+            "description": "Whether it was approved before or after the act it covers"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

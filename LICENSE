@@ -1,0 +1,34 @@
+Decision Governance plugin: terms of use
+
+Copyright (c) Ivan Jureta. All rights reserved, except as stated below.
+
+1. Use. Anyone may install this plugin and use it free of charge, including on
+   the decisions of their own organization. You don't need to ask.
+
+2. Copies needed for use. You may make the copies that installing and running
+   the plugin requires. This includes the copies that Claude makes when it
+   syncs the plugin between your devices, and the copies an organization makes
+   to offer the unchanged plugin to its own members.
+
+3. Distribution through directories. Anthropic may host, scan, test, copy,
+   display and distribute the unchanged plugin through its plugin directories
+   and products, so that people can find it, install it and receive updates.
+
+4. Everything else needs permission. You may not change the plugin, publish
+   copies of it, pass it on in another way, or use it to train models without
+   prior written permission from Ivan Jureta.
+
+5. Content from the connector. The terms of use of the website apply to what
+   the connector returns:
+   https://decisiongovernance.ivanjureta.com/agents/#terms-of-use
+
+6. Responsibility. If you use the plugin, you answer for what it produces.
+   Advice is a recommendation, not a decision. A check is not an audit, and it
+   is not legal or other professional advice.
+
+7. No warranty. The plugin is provided as is, without warranty of any kind. To
+   the extent the law allows, Ivan Jureta is not liable for any loss that
+   results from its use.
+
+These terms do not limit any use that the law or the terms of the platform
+hosting this repository allow.

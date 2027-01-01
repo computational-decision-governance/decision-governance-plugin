@@ -1,0 +1,107 @@
+{
+ "note": "Versions of the programme's components that the advisor uses. Every advice record cites the values in this file. A pin changes only through a pull request that states what changed in the components between the old and the new pin. The component commits are those that the public site publishes at the site commit pinned here; scripts/check_pins.py checks that they agree.",
+ "pinned_on": "2027-01-01",
+ "site": {
+  "address": "https://decisiongovernance.ivanjureta.com",
+  "repository": "computational-decision-governance/decisiongovernance.ivanjureta.com",
+  "ref": "6b80e82acdda9ec8d3e5186584faa5b0dc785afc",
+  "agent_server": "/mcp",
+  "agent_server_tools": [
+   "search",
+   "get_item",
+   "read_page",
+   "list_releases",
+   "check",
+   "fill_template",
+   "check_intake"
+  ]
+ },
+ "components": {
+  "concepts": {
+   "name": "Decision Governance Concepts (DGC)",
+   "repository": "computational-decision-governance/decision-governance-concepts",
+   "ref": "0d4118b90dde0184263a162eb24dbfac02207dfb",
+   "release": "1.4.1",
+   "release_source_commit": "4f57ade431742aecb2d4af17e5943c5b98c87b76",
+   "data": "/data/concepts/1.4.1/",
+   "used_for": "Vocabulary of the advice: concepts, relationships and propositions"
+  },
+  "patterns": {
+   "name": "Decision Governance Patterns (DGP)",
+   "repository": "computational-decision-governance/decision-governance-patterns",
+   "ref": "1383f0223b5a464133f9eaf964a6bac766dcb0d2",
+   "catalogue": "v0.9",
+   "catalogue_file": "patterns/pilot-v0.9.json",
+   "data": "/data/patterns/0.9/",
+   "mechanism_records": "compositions/records-v0.2/",
+   "used_for": "Patterns and their test questions; the plain-language questions, conditions of use, typical costs and objectives of each pattern (use data v0.4); the coded effect records of each pattern (effect evidence v0.6); mechanism and system records",
+   "use_data": {
+    "version": "0.4",
+    "path": "use/v0.4",
+    "published_on_site": "the section 'Use with a client' of each pattern page, read with read_page at /patterns/dgp-nnn/",
+    "items": [
+     "RM-DGP-09",
+     "RM-DGP-10",
+     "RM-DGP-12",
+     "RM-DGP-16"
+    ]
+   },
+   "effect_evidence": {
+    "version": "0.6",
+    "path": "effects/v0.6",
+    "published_on_site": "the section 'Evidence on effects' of each pattern page, read with read_page at /patterns/dgp-nnn/",
+    "items": [
+     "RM-DGP-11"
+    ]
+   }
+  },
+  "vdg": {
+   "name": "Verifiable Decision Governance (VDG)",
+   "repository": "computational-decision-governance/verifiable-decision-governance",
+   "ref": "8d2675f3dc357286b530d002fcffd25a40c1f6ae",
+   "release": null,
+   "release_note": "VDG has no release. The commit is pinned until a release exists (RM-VDG-05). The checker, the rule templates and the intake format have version numbers of their own, given below.",
+   "specification": "Draft 4, specification/drafts/draft-4.md",
+   "interpreter": "0.7.0-experimental",
+   "agent_interface": "runtime/agent-interface/v0.1",
+   "checker": {
+    "version": "0.2.0",
+    "path": "runtime/checker",
+    "served_by": "the check tool of the site's agent server"
+   },
+   "rule_templates": {
+    "version": "0.1",
+    "path": "runtime/templates",
+    "templates": {
+     "approval-before-commitment": "0.1.0",
+     "approval-limits": "0.1.0",
+     "procurement-quotes": "0.1.0",
+     "committee-vote": "0.1.0",
+     "deadline-duty": "0.1.0"
+    },
+    "published_on_site": "/specification/templates/ and data set vdg-templates 0.1; filled by the fill_template tool"
+   },
+   "intake": {
+    "version": "0.2.0",
+    "format": "vdg-intake/0.2",
+    "path": "runtime/intake",
+    "proposal": "0107, 0108",
+    "published_on_site": "/specification/intake/ and data set vdg-intake 0.2.0; checked by the check_intake tool, with the option each"
+   },
+   "used_for": "Rules files in VDG-SL, histories, checks of histories against rules through the check tool, rule templates and the history intake format"
+  },
+  "simulation": {
+   "name": "Decision Governance Simulation Framework (DGSF)",
+   "repository": "computational-decision-governance/decision-governance-simulation",
+   "ref": "ed144431d8daff89fb4b3fd8ecf35574756b3d92",
+   "package_version": "0.1.0",
+   "used_for": "Only the mechanisms implemented in benchmarks B1 and B2; the advice says so where it uses them"
+  },
+  "programme": {
+   "name": "Computational Decision Governance programme",
+   "repository": "computational-decision-governance/computational-decision-governance",
+   "ref": "2f2e8e1d9a8df74f93c9cd36c0b2314fd44e4ce3",
+   "used_for": "Case study format (case-studies/README.md) and reference cases RC-001 and RC-001-A"
+  }
+ }
+}
