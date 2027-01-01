@@ -38,7 +38,7 @@ The site has [step-by-step guides](https://decisiongovernance.ivanjureta.com/sta
 - **Connector:** Claude sends requests to `https://decisiongovernance.ivanjureta.com/mcp` and to no other service. A request holds search words, an identifier, a page address, or the rules and records needed for a check.
 - **Your documents:** The skills tell Claude to keep your documents, messages and notes in your own Claude account and files. They tell Claude to use roles in place of people's names in what it sends. Read each request before you approve it.
 - **Storage:** The server discards the rules and records after it answers. It counts requests from each address to limit their rate. The [privacy page](https://decisiongovernance.ivanjureta.com/privacy/) gives the details.
-- **Code:** The checker skill includes 1 Python script, `build_intake.py`. Claude can run it to turn its reading into rows for the check. The script reads and writes files, and makes no network request.
+- **Code:** The plugin contains no scripts or programs. It holds instructions, templates and file formats in text.
 - **Changes:** All 7 tools of the connector only read. The plugin has no hooks, and doesn't change your settings.
 
 ## Limits

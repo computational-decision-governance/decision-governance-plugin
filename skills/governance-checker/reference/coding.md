@@ -17,8 +17,8 @@ The setup records hold attribute definitions, standing grants of authority and n
 
 | What the user has | What you do |
 |---|---|
-| `setup.json`, a list of intake rows | Give it to the script with `--setup` |
-| A test history of the engagement, such as `tests/T1.json` of the governance advisor | Give it to the script with `--setup`. The script takes the acts before the first decision opens |
+| `setup.json`, a list of intake rows | Use its rows as they are |
+| A test history of the engagement, such as `tests/T1.json` of the governance advisor | Take the acts before the first decision opens, and turn each into a row as [rows.md](rows.md) says |
 | The section "Setup acts" of `procedure.md`, in the text syntax | Write each act as an intake row in a `setup.json`: `act` is the command, `args` its arguments |
 | A setup record that another file mentions, or a rule that no check and no norm tests | Ask for the setup records. If they cannot be had, run the check without them, name the untested rules on the first page, and judge them by reading |
 | None, and every rule of the procedure has a check in `rules.vdg` | Run the check, and say in the basis that no setup records were given |
@@ -31,46 +31,22 @@ In the last two cases, write the attribute definitions that the rules need, beca
 
 Do not write a missing norm yourself and report its result as the checker's. A norm is part of the agreed procedure.
 
-Setup rows take the date of `from` in the about sheet. Set `from` before the first message and at least one day before the `from` date of the earliest norm, because the interpreter refuses a norm that begins before it is recorded. The script checks both. The script also lists the norms it found, so compare that list with the procedure.
+Setup rows take the date of `from` in the about sheet. Set `from` before the first message and at least one day before the `from` date of the earliest norm, because the interpreter refuses a norm that begins before it is recorded. List the norms you found, and compare that list with the procedure.
 
 ## Write the rows
 
-Describe the acts in a short JSON file and let the script expand them:
+There are 2 ways to write the rows. They give the same intake.
 
-```bash
-python3 scripts/build_intake.py evidence.json --rules rules.vdg --rules-out rules-to-send.vdg --setup setup.json --out intake.json
-```
+- **With the script.** The copy of this skill from the website has a folder `scripts`. If it's there and you can run Python, read `README.md` in that folder. The script writes the rows and refuses common errors.
+- **By hand.** The plugin has no script. Follow [rows.md](rows.md), which gives the form of each row, a complete example and the checks to make before you send anything.
 
-```json
-{
-  "about": {"organisation": "client-1", "subject": "Supplier contracts", "from": "2026-09-01", "until": "2026-10-09", "sources_examined": "9 messages, M1 to M9"},
-  "actors": [{"actor": "contracts-desk", "administrator": true, "access": "owner"}, {"actor": "buyer"}, {"actor": "plant-head"}],
-  "acts": [
-    {"record": "M1", "date": "2026-09-07", "time": "11:05", "actor": "contracts-desk", "do": [
-      {"act": "open-decision", "decision": "d1", "text": "Which cleaning supplier?"},
-      {"tag": ["d1", "supplier-contract"]},
-      {"act": "grant-authority", "decision": "d1", "item": "buyer", "value": "decides"},
-      {"act": "grant-authority", "decision": "d1", "item": "plant-head", "value": "approves"},
-      {"act": "add-option", "decision": "d1", "item": "offer-a", "text": "Offer A"},
-      {"act": "add-option", "decision": "d1", "item": "offer-b", "text": "Offer B"},
-      {"attribute": ["offer-a", "yearly-price", 42000, "EUR"]}]},
-    {"record": "M4", "date": "2026-09-15", "time": "09:40", "actor": "contracts-desk", "status": "ambiguous",
-      "do": [{"tag": ["d1", "conflict-declared"]}]},
-    {"record": "legal-review", "date": "2026-09-21", "actor": "contracts-desk", "status": "missing", "source": "implied by M5",
-      "do": [{"tag": ["d1", "legal-reviewed"]}]},
-    {"record": "M7", "date": "2026-09-30", "actor": "buyer", "do": [{"act": "select", "decision": "d1", "item": "choice", "value": "offer-a"}]},
-    {"record": "M8", "date": "2026-10-02", "actor": "plant-head", "do": [{"act": "approve", "item": "choice", "value": "yes"}]},
-    {"record": "M9", "date": "2026-10-05", "actor": "buyer", "do": [{"act": "commit", "item": "choice"}]}
-  ]
-}
-```
+The rules below hold both ways.
 
-- The rows of `setup.json` are complete intake rows. Each may leave out `record`, `date` and `actor`; the script fills them.
-- `do` holds one or more acts of the same message: `tag`, `attribute`, or a short act of the intake with its columns.
-- An ambiguous act gets two readings: it took place (A), or `none` (B). For other readings write the rows by hand, as the intake page says.
+- One message may hold several acts. Each act gets its own row or rows.
+- An ambiguous act gets two readings: it took place (A), or `none` (B). For other readings, see the intake page.
 - An uncertain record holds one uncertain act. If a message holds two, give each its own record, such as `M4-view` and `M4-objection`, and leave out one that no rule reads.
 - Several messages may point to the same missing act. Enter that act once, as one `missing` record that names them all as its source.
-- The example shows the whole minimum for one decision: open it, tag its class, grant who decides and who approves, add two options, then select, approve and commit. Grants for a decision go after it is opened, so not in the setup records. Whoever commits, such as the person who signs or orders, needs the `decides` authority as well as the proposer.
+- The whole minimum for one decision is: open it, tag its class, grant who decides and who approves, add two options, then select, approve and commit. Grants for a decision go after it is opened, so not in the setup records. Whoever commits, such as the person who signs or orders, needs the `decides` authority as well as the proposer.
 - **Grant `approves` only to the approver whose act is in question.** A commitment needs a yes from everyone who holds that authority when the selection is made. Where the procedure lets one of several people approve, grants to all of them would require all of them. If two of them may each have approved, check the one the evidence points to, and treat the other by reading and in the questions.
 - If the proposal was sent before the file was opened, enter the opening first and the proposal just after it, and say so in the basis.
 - A tag or an amount is entered with the keeper of the record as the actor, whoever sent the message. A selection, an approval and a commitment are entered with the person who did it.
@@ -78,7 +54,7 @@ python3 scripts/build_intake.py evidence.json --rules rules.vdg --rules-out rule
 - An act that lacks a required element, such as a signature without a date, is entered without that element. Do not add a `missing` row for the element unless something suggests that it was recorded elsewhere, because that turns a certain finding into one that depends.
 - Date a missing act where the messages imply it took place, and always before the act that depends on it. State the assumed date in the report's basis.
 - A missing act that no rule reads goes in the report, not in the rows.
-- Give `utc_offset` only if the evidence states or clearly implies a time zone. It matters only when it could change the order of acts.
+- Give an offset from UTC only if the evidence states or clearly implies a time zone. It matters only when it could change the order of acts.
 - An act by a delegate is entered with the delegate's message as the source.
 - A confirmation that is entered as a tag shows only that the keeper recorded it. The report names who confirmed.
 
@@ -86,7 +62,7 @@ Each uncertain record doubles the readings, up to 64. If there are more than six
 
 ## Run it
 
-Send `rules-to-send.vdg`, which is the rules file without its comments, and the intake to `check_intake`. Comments often name the organization. The tool takes both as text in the call, so a copying slip is possible: compare `counts.rows` and `counts.readings` in the answer with what the script printed, and look at `recordedActsRefused`. Set `each: true` if a rule on the order of acts is written as a check rather than a norm, and read `failedDuring` for it. Other entries there, such as a rule on a report that had not yet arrived, show only the normal wait and are not departures.
+Send the rules file without its comments, and the intake, to `check_intake`. Comments often name the organization. The tool takes both as text in the call, so a copying slip is possible: compare `counts.rows` and `counts.readings` in the answer with the numbers you expect, and look at `recordedActsRefused`. Set `each: true` if a rule on the order of acts is written as a check rather than a norm, and read `failedDuring` for it. Other entries there, such as a rule on a report that had not yet arrived, show only the normal wait and are not departures.
 
 **Before a decision.** Rules about approval cannot fail while nothing is approved, so an empty result means little. Add a trial approval as the approver would give it if everything else were done properly: the approval, the amount now proposed, a reason if one is needed, and the commitment. Name these records `TRIAL-1` and so on, and say `trial` in `subject`. What still fails has to be settled first.
 
@@ -94,7 +70,7 @@ Use the approver the user names. If the procedure does not let that person appro
 
 The trial sees only what the rules cover. A step that is still open, such as views that people may give until Friday, does not appear in it, although it may be the main reason to wait. Take open steps from your walk through the procedure and put them on the first page with the rest.
 
-Never pass trial rows on as a record: `--drop-trial` writes the intake without them.
+Never pass trial rows on as a record. Take them out of any intake that you save or hand over.
 
 ## Read the answer
 

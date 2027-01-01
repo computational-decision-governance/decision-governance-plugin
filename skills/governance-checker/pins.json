@@ -4,7 +4,7 @@
  "site": {
   "address": "https://decisiongovernance.ivanjureta.com",
   "repository": "computational-decision-governance/decisiongovernance.ivanjureta.com",
-  "ref": "6b80e82acdda9ec8d3e5186584faa5b0dc785afc",
+  "ref": "acb135e6368470b00aa7442da10612ea5b41e297",
   "agent_server": "/mcp",
   "agent_server_tools": [
    "search",

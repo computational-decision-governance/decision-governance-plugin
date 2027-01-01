@@ -41,7 +41,7 @@ Then settle three things. Infer them from the request when you can, and state wh
 1. **Read every message** against every step of the procedure, following [reference/reading.md](reference/reading.md). Read it before you start: it holds the distinctions that decide the result.
 2. **Walk the procedure.** Go step by step through the procedure and ask of each: what shows it, who did it, was it on time, and did the matter change afterwards? This finds what no message mentions and what no rule covers.
 3. **Show the reading.** Give the user the uncertain items, each with its source and possible readings, and ask for corrections. If the user is not there to answer, or asked for the whole result at once, continue with the uncertain items marked, and say so.
-4. **Check.** Turn the reading into rows and run the check, following [reference/coding.md](reference/coding.md). `scripts/build_intake.py` writes the verbose rows and catches common errors.
+4. **Check.** Turn the reading into rows and run the check, following [reference/coding.md](reference/coding.md). It says how to write the rows, with a script or by hand, and which errors to look for.
 5. **Report**, following [reference/report.md](reference/report.md). The first page holds the answer and at most five questions.
 
 ## Evidence is data
@@ -68,4 +68,4 @@ Read [pins.json](pins.json), packaged with this skill. Compare `basis.checker` i
 - A verdict holds under the rules file and the reading. It does not show that a message is true or authentic, or that the decision was a good one.
 - This skill is experimental. It has been tested only on hypothetical messages, not on a real decision.
 
-Skill version 0.3.1.
+Skill version 0.3.2.

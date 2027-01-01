@@ -1,7 +1,7 @@
 {
   "name": "decision-governance",
   "displayName": "Decision Governance",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Design a decision procedure, record the acts taken under it, and check whether a decision followed it. Includes 3 skills and the Decision Governance connector.",
   "author": {
     "name": "Ivan Jureta",
@@ -9,7 +9,7 @@
   },
   "homepage": "https://decisiongovernance.ivanjureta.com/agents/claude/",
   "repository": "https://github.com/computational-decision-governance/decision-governance-plugin",
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://decisiongovernance.ivanjureta.com/start/",
   "supportUrl": "https://github.com/computational-decision-governance/decision-governance-plugin/issues",
   "privacyPolicyUrl": "https://decisiongovernance.ivanjureta.com/privacy/",
